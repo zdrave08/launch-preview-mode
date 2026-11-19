@@ -1,13 +1,16 @@
 .column-lpm_preview_mode {
-	width: 110px;
+	width: 150px;
+	min-width: 130px;
+	overflow: hidden;
 }
 
+/* Allow the badge and the action link to wrap so they never spill into the next column (e.g. Price). */
 .lpm-admin-status-wrap {
 	display: inline-flex;
 	align-items: center;
-	gap: 6px;
-	flex-wrap: nowrap;
-	white-space: nowrap;
+	gap: 4px 6px;
+	flex-wrap: wrap;
+	white-space: normal;
 	max-width: 100%;
 }
 
