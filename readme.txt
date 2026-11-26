@@ -4,7 +4,7 @@ Tags: catalog, preview, launch, product visibility, badge
 Requires at least: 6.0
 Tested up to: 7.1
 Requires PHP: 8.0
-Stable tag: 1.3.0
+Stable tag: 1.3.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -37,6 +37,9 @@ This plugin is designed to work per product, without changing your normal hidden
 4. Enable "Launch preview mode"
 
 == Changelog ==
+
+= 1.3.1 =
+* Fix: REST API requests (for example a stock synchronisation service), WP-CLI and cron now see the real catalogue. Since 1.2.3 out-of-stock products were removed from those queries too, so a service could never bring them back in stock and they stayed hidden from customers.
 
 = 1.3.0 =
 * Requires PHP 8.0 or newer (was 7.4)

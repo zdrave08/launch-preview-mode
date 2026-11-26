@@ -3,7 +3,7 @@
  * Plugin Name: Launch Preview Mode
  * Plugin URI: https://github.com/zdrave08/launch-preview-mode
  * Description: Allows selected products to stay visible before stock is available, without purchase actions or stock notices, and adds a "NOVO" badge.
- * Version: 1.3.0
+ * Version: 1.3.1
  * Author: Zdravko Lukic
  * Author URI: https://github.com/zdrave08
  * Text Domain: launch-preview-mode
@@ -461,7 +461,7 @@ if ( ! class_exists( 'LPM_Launch_Preview_Mode' ) ) {
 		 * @return mixed
 		 */
 		public function override_hide_out_of_stock_option( $pre_option, $option, $default ) {
-			if ( is_admin() && ! wp_doing_ajax() ) {
+			if ( ( is_admin() && ! wp_doing_ajax() ) || ! $this->is_storefront_request() ) {
 				return $pre_option;
 			}
 
@@ -470,6 +470,32 @@ if ( ! class_exists( 'LPM_Launch_Preview_Mode' ) ) {
 			}
 
 			return $pre_option;
+		}
+
+		/**
+		 * Is this a request that renders the public storefront?
+		 *
+		 * The preview logic must only shape what visitors see. REST API calls (for example a stock
+		 * synchronisation service), WP-CLI and cron have to see the real catalogue; if out-of-stock
+		 * products are removed from their queries they can never be brought back in stock (1.3.1).
+		 *
+		 * @return bool
+		 */
+		private function is_storefront_request() {
+			if ( defined( 'REST_REQUEST' ) && REST_REQUEST ) {
+				return false;
+			}
+			if ( function_exists( 'wp_is_serving_rest_request' ) && wp_is_serving_rest_request() ) {
+				return false;
+			}
+			if ( defined( 'WP_CLI' ) && WP_CLI ) {
+				return false;
+			}
+			if ( function_exists( 'wp_doing_cron' ) && wp_doing_cron() ) {
+				return false;
+			}
+
+			return true;
 		}
 
 		/**
@@ -499,7 +525,7 @@ if ( ! class_exists( 'LPM_Launch_Preview_Mode' ) ) {
 		public function exclude_non_preview_out_of_stock( $where, $query ) {
 			global $wpdb;
 
-			if ( ( is_admin() && ! wp_doing_ajax() ) || ! $query instanceof WP_Query || $query->is_singular() ) {
+			if ( ( is_admin() && ! wp_doing_ajax() ) || ! $this->is_storefront_request() || ! $query instanceof WP_Query || $query->is_singular() ) {
 				return $where;
 			}
 
